@@ -63,7 +63,7 @@
     "esbuild": "0.28.2",
     "extract-zip": "file:./vendor/extract-zip",
     "husky": "^9.1.7",
-    "jsdom": "^30.0.1",
+    "jsdom": "^31.3.0",
     "lint-staged": "^17.7.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
