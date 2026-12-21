@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   AnalyticsCaption,
@@ -128,10 +128,10 @@ interface OverviewSnapshot {
 export function Overview() {
   const [snapshot, setSnapshot] = useState<OverviewSnapshot>({});
   const [range] = useState(() => analyticsRange(30));
-  const [attempt, setAttempt] = useState(0);
+  const requestIdRef = useRef(0);
 
-  useEffect(() => {
-    let cancelled = false;
+  const load = useCallback(() => {
+    const requestId = ++requestIdRef.current;
     const query = new URLSearchParams({ end: range.end, start: range.start });
     void Promise.all([
       dashboardFetch<ActivityPage>("/api/dashboard/activity?limit=8"),
@@ -161,7 +161,7 @@ export function Overview() {
         rum,
         workers,
       ]) => {
-        if (cancelled) return;
+        if (requestId !== requestIdRef.current) return;
         setSnapshot({
           activity,
           files,
@@ -174,12 +174,15 @@ export function Overview() {
         });
       },
     );
-    return () => {
-      cancelled = true;
-    };
-  }, [range, attempt]);
+  }, [range]);
 
-  const retry = () => setAttempt((value) => value + 1);
+  useEffect(() => {
+    load();
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [load]);
+
   const ready = [
     snapshot.activity,
     snapshot.files,
@@ -225,7 +228,7 @@ export function Overview() {
       {hasErrors ? (
         <ModuleError
           error={firstError(snapshot)}
-          onRetry={retry}
+          onRetry={load}
           title="Some overview data could not load"
         />
       ) : null}

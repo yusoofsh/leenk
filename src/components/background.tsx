@@ -100,11 +100,10 @@ function StarLayer({
   shouldReduceMotion,
   size,
 }: StarLayerProps) {
-  const [boxShadow, setBoxShadow] = React.useState("");
-
-  React.useEffect(() => {
-    setBoxShadow(createStarShadows(count, seed));
-  }, [count, seed]);
+  const boxShadow = React.useMemo(
+    () => createStarShadows(count, seed),
+    [count, seed],
+  );
 
   const isReady = boxShadow.length > 0;
 

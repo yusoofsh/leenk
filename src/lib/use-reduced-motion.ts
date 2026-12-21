@@ -17,7 +17,6 @@ export function useReducedMotionPreference() {
       setShouldReduceMotion(event.matches);
     };
 
-    setShouldReduceMotion(mediaQuery.matches);
     mediaQuery.addEventListener("change", updatePreference);
 
     return () => {

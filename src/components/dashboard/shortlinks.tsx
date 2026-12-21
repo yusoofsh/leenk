@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { PlusIcon, Trash2Icon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -91,13 +91,16 @@ export function Shortlinks() {
   });
   const [deleting, setDeleting] = useState<ShortlinkListEntry | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
-  const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     void dashboardFetch<ShortlinkListEntry[]>("/api/dashboard/links").then(
       setRecords,
     );
-  }, [attempt]);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const createShortlink = async () => {
     setCreate((current) => ({ ...current, submitting: true }));
@@ -120,7 +123,7 @@ export function Shortlinks() {
         target: "",
         campaign: "",
       }));
-      setAttempt((value) => value + 1);
+      load();
     } else {
       toast.error("Create failed", { description: result.message });
     }
@@ -136,7 +139,7 @@ export function Shortlinks() {
     setDeleting(null);
     if (result.ok) {
       toast.success("Shortlink deleted");
-      setAttempt((value) => value + 1);
+      load();
     } else {
       toast.error("Delete failed", { description: result.message });
     }
@@ -146,7 +149,7 @@ export function Shortlinks() {
     return (
       <ModuleError
         error={records}
-        onRetry={() => setAttempt((value) => value + 1)}
+        onRetry={load}
         title="Could not load shortlinks"
       />
     );

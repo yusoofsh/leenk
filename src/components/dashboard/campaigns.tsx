@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
@@ -66,15 +66,15 @@ export function Campaigns() {
     meta?: DashboardMeta;
     rows: CampaignRow[];
   }>({ rows: [] });
-  const [attempt, setAttempt] = useState(0);
+  const requestIdRef = useRef(0);
 
-  useEffect(() => {
-    let cancelled = false;
+  const load = useCallback(() => {
+    const requestId = ++requestIdRef.current;
     const query = new URLSearchParams({ end: range.end, start: range.start });
     void dashboardFetch<CampaignRow[]>(
       `/api/dashboard/analytics/campaigns?${query}`,
     ).then((result) => {
-      if (cancelled) return;
+      if (requestId !== requestIdRef.current) return;
       if (result.ok) {
         setReport({
           ...(result.meta ? { meta: result.meta } : {}),
@@ -84,10 +84,14 @@ export function Campaigns() {
         setReport({ error: { message: result.message }, rows: [] });
       }
     });
+  }, [range]);
+
+  useEffect(() => {
+    load();
     return () => {
-      cancelled = true;
+      requestIdRef.current += 1;
     };
-  }, [range, attempt]);
+  }, [load]);
 
   if (report.error) {
     return (
@@ -98,7 +102,7 @@ export function Campaigns() {
           ok: false,
           status: 0,
         }}
-        onRetry={() => setAttempt((value) => value + 1)}
+        onRetry={load}
         title="Could not load campaign data"
       />
     );

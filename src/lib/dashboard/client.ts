@@ -124,37 +124,41 @@ export type QueryState<T> =
   | { retry: () => void; state: "loading" };
 
 export function useDashboardQuery<T>(path: string): QueryState<T> {
-  const [result, setResult] = useState<DashboardResult<T> | null>(null);
   const [version, setVersion] = useState(0);
+  const [result, setResult] = useState<{
+    key: string;
+    value: DashboardResult<T>;
+  } | null>(null);
   const requestIdRef = useRef(0);
+  const requestKey = `${path}\u0000${version}`;
 
   const load = useCallback(() => {
     setVersion((current) => current + 1);
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
     const requestId = ++requestIdRef.current;
-    setResult(null);
-    void dashboardFetch<T>(path).then((nextResult) => {
-      if (cancelled || requestId !== requestIdRef.current) return;
-      setResult(nextResult);
+    void dashboardFetch<T>(path).then((value) => {
+      if (requestId !== requestIdRef.current) return;
+      setResult({ key: requestKey, value });
     });
     return () => {
-      cancelled = true;
+      requestIdRef.current += 1;
     };
-  }, [path, version]);
+  }, [path, requestKey]);
 
-  if (result && result.ok) {
+  const current = result && result.key === requestKey ? result.value : null;
+
+  if (current && current.ok) {
     return {
-      data: result.data,
-      ...(result.meta ? { meta: result.meta } : {}),
+      data: current.data,
+      ...(current.meta ? { meta: current.meta } : {}),
       retry: load,
       state: "ready",
     };
   }
-  if (result && !result.ok) {
-    return { error: result, retry: load, state: "error" };
+  if (current && !current.ok) {
+    return { error: current, retry: load, state: "error" };
   }
   return { retry: load, state: "loading" };
 }

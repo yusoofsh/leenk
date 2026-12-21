@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   ModuleEmpty,
@@ -41,15 +41,18 @@ const styles = stylex.create({
 export function Activity() {
   const [page, setPage] = useState<DashboardResult<ActivityPage> | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     const query = new URLSearchParams({ limit: "50" });
     if (cursor) query.set("cursor", cursor);
     void dashboardFetch<ActivityPage>(`/api/dashboard/activity?${query}`).then(
       setPage,
     );
-  }, [cursor, attempt]);
+  }, [cursor]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   if (page && !page.ok && page.error === "cms_unavailable") {
     return (
@@ -61,7 +64,7 @@ export function Activity() {
         <CardContent>
           <ModuleError
             error={page}
-            onRetry={() => setAttempt((value) => value + 1)}
+            onRetry={load}
             title="CMS binding unavailable"
           />
         </CardContent>
@@ -72,7 +75,7 @@ export function Activity() {
     return (
       <ModuleError
         error={page}
-        onRetry={() => setAttempt((value) => value + 1)}
+        onRetry={load}
         title="Could not load activity"
       />
     );

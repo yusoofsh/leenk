@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { CircleCheckIcon, CircleXIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ModuleError } from "~/components/dashboard/module-primitives";
 import { Badge } from "~/components/ui/badge";
@@ -85,10 +85,10 @@ export function Operations() {
   const [workers, setWorkers] = useState<DashboardResult<
     Array<{ requests: number }>
   > | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const requestIdRef = useRef(0);
 
-  useEffect(() => {
-    let cancelled = false;
+  const load = useCallback(() => {
+    const requestId = ++requestIdRef.current;
     void Promise.all([
       dashboardFetch<FileListEntry[]>("/api/dashboard/files"),
       dashboardFetch<ShortlinkListEntry[]>("/api/dashboard/links"),
@@ -115,7 +115,7 @@ export function Operations() {
         rumResult,
         workersResult,
       ]) => {
-        if (cancelled) return;
+        if (requestId !== requestIdRef.current) return;
         setFiles(filesResult);
         setShortlinks(shortlinksResult);
         setActivity(activityResult);
@@ -130,12 +130,15 @@ export function Operations() {
         });
       },
     );
-    return () => {
-      cancelled = true;
-    };
-  }, [attempt]);
+  }, []);
 
-  const retry = () => setAttempt((value) => value + 1);
+  useEffect(() => {
+    load();
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [load]);
+
   const allChecked = files !== null && shortlinks !== null && activity !== null;
 
   return (
@@ -189,7 +192,7 @@ export function Operations() {
             ok: false,
             status: 0,
           }}
-          onRetry={retry}
+          onRetry={load}
           title="Some bindings are unavailable"
         />
       ) : null}

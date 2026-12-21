@@ -17,6 +17,25 @@ updates:
       minor-and-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # Held at 4.0.0-beta.103: effect 4.2 publishes no `effect/unstable/*`
+      # subpaths, which @distilled.cloud/astro and
+      # @distilled.cloud/cloudflare-runtime (latest) still import, so the whole
+      # lockstep family stays on the beta until those adapters support 4.2.
+      - dependency-name: "effect"
+        versions: ["4.x"]
+      - dependency-name: "@effect/platform-bun"
+        versions: ["4.x"]
+      - dependency-name: "@effect/platform-node"
+        versions: ["4.x"]
+      - dependency-name: "@effect/platform-node-shared"
+        versions: ["4.x"]
+      - dependency-name: "@effect/sql-d1"
+        versions: ["4.x"]
+      - dependency-name: "@effect/sql-sqlite-do"
+        versions: ["4.x"]
+      - dependency-name: "@effect/vitest"
+        versions: ["4.x"]
 
   - package-ecosystem: github-actions
     directory: /

@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { PlusIcon, Trash2Icon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -172,13 +172,16 @@ export function Content() {
   const [publishTarget, setPublishTarget] = useState<string | null>(null);
   const [rollbackTarget, setRollbackTarget] = useState<string | null>(null);
   const [rollingBack, setRollingBack] = useState(false);
-  const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     void dashboardFetch<CmsOverviewData>("/api/dashboard/cms").then(
       setOverview,
     );
-  }, [attempt]);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   if (overview && !overview.ok && overview.error === "cms_unavailable") {
     return <CmsUnavailable />;
@@ -187,7 +190,7 @@ export function Content() {
     return (
       <ModuleError
         error={overview}
-        onRetry={() => setAttempt((value) => value + 1)}
+        onRetry={load}
         title="Could not load content"
       />
     );
@@ -262,7 +265,7 @@ export function Content() {
     if (result.ok) {
       toast.success("Draft saved");
       setEditor((current) => ({ ...current, open: false }));
-      setAttempt((value) => value + 1);
+      load();
     } else {
       toast.error(
         result.error === "STALE_DRAFT" ? "Stale draft" : "Save failed",
@@ -288,7 +291,7 @@ export function Content() {
     setPublishTarget(null);
     if (result.ok) {
       toast.success("Revision published");
-      setAttempt((value) => value + 1);
+      load();
     } else {
       toast.error("Publish failed", { description: result.message });
     }
@@ -306,7 +309,7 @@ export function Content() {
     setRollbackTarget(null);
     if (result.ok) {
       toast.success("Rollback draft created");
-      setAttempt((value) => value + 1);
+      load();
     } else {
       toast.error("Rollback failed", { description: result.message });
     }

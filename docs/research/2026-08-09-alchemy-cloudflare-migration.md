@@ -164,7 +164,7 @@ account state read-only:
 - One Access application exists (`leenk - preview` for
   `*-leenk.yusoofsh.workers.dev`); no dashboard application exists yet.
 - An Alchemy `default` profile is logged in with Cloudflare OAuth. `alchemy
-plan --stage dev` evaluates the stack, provisions the Alchemy state store,
+  plan --stage dev` evaluates the stack, provisions the Alchemy state store,
   and reports one adoption (the bucket) plus the new Development resources.
 
 ## Sources
