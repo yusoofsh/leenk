@@ -5,9 +5,9 @@
   "scripts": {
     "build": "LEENK_LOCAL_ADAPTER=1 astro build",
     "check": "tsc --noEmit",
-    "cli:build": "scriptc build cli/leenk.ts -o .scriptc/leenk --no-keep-c",
-    "cli:build:linux-arm64": "SCRIPTC_CC=zigcc SCRIPTC_TARGET=aarch64-linux-gnu.2.36 scriptc build cli/leenk.ts -o .scriptc/leenk-linux-arm64 --no-keep-c",
-    "cli:build:linux-x64": "SCRIPTC_CC=zigcc SCRIPTC_TARGET=x86_64-linux-gnu.2.36 scriptc build cli/leenk.ts -o .scriptc/leenk-linux-x64 --no-keep-c",
+    "cli:build": "scriptc build cli/leenk.ts -o .scriptc/leenk --no-keep-llvm",
+    "cli:build:linux-arm64": "SCRIPTC_CC=zigcc SCRIPTC_TARGET=aarch64-linux-gnu.2.36 scriptc build cli/leenk.ts -o .scriptc/leenk-linux-arm64 --no-keep-llvm",
+    "cli:build:linux-x64": "SCRIPTC_CC=zigcc SCRIPTC_TARGET=x86_64-linux-gnu.2.36 scriptc build cli/leenk.ts -o .scriptc/leenk-linux-x64 --no-keep-llvm",
     "cli:coverage": "scriptc coverage cli/leenk.ts",
     "cli:install": "install -m 755 .scriptc/leenk ~/.local/bin/leenk",
     "deploy": "alchemy deploy --stage dev",

@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setBioMode } from "~/lib/stores/bio-mode";
 import { setThemeMode } from "~/lib/stores/theme";
 
-import ModeToggle from "./mode-toggle";
+import { ModeToggle } from "./mode-toggle";
 
 expect.extend(matchers);
 

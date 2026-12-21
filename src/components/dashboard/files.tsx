@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 import { Trash2Icon, UploadIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -67,12 +67,15 @@ export function Files() {
   const [deleting, setDeleting] = useState<FileListEntry | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     void dashboardFetch<FileListEntry[]>("/api/dashboard/files").then(setFiles);
-  }, [attempt]);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const deleteFile = async () => {
     if (!deleting) return;
@@ -84,7 +87,7 @@ export function Files() {
     setDeleting(null);
     if (result.ok) {
       toast.success("File deleted");
-      setAttempt((value) => value + 1);
+      load();
     } else {
       toast.error("Delete failed", { description: result.message });
     }
@@ -108,7 +111,7 @@ export function Files() {
     setUploading(false);
     if (response.ok) {
       toast.success("File uploaded");
-      setAttempt((value) => value + 1);
+      load();
     } else {
       toast.error("Upload failed", {
         description: `Server responded with ${response.status}`,
@@ -118,11 +121,7 @@ export function Files() {
 
   if (files && !files.ok) {
     return (
-      <ModuleError
-        error={files}
-        onRetry={() => setAttempt((value) => value + 1)}
-        title="Could not load files"
-      />
+      <ModuleError error={files} onRetry={load} title="Could not load files" />
     );
   }
   if (!files) {

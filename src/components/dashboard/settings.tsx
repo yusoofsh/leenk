@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -24,6 +24,22 @@ import { mq } from "~/styles/breakpoints.stylex";
 
 const ENVIRONMENT_KEY = "leenk-dashboard-environment";
 const DEFAULT_RANGE_KEY = "leenk-dashboard-default-range";
+const ENVIRONMENTS = ["development", "production"];
+const RANGES = ["7", "30", "90"];
+
+function readStoredPreference(
+  key: string,
+  allowed: readonly string[],
+  fallback: string,
+): string {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const stored = window.localStorage.getItem(key);
+    return stored !== null && allowed.includes(stored) ? stored : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 const styles = stylex.create({
   preferences: {
@@ -55,26 +71,12 @@ export function Settings() {
 }
 
 function PreferencesCard() {
-  const [environment, setEnvironment] = useState<string>("development");
-  const [defaultRange, setDefaultRange] = useState<string>("30");
-
-  useEffect(() => {
-    try {
-      const storedEnvironment = window.localStorage.getItem(ENVIRONMENT_KEY);
-      if (
-        storedEnvironment === "development" ||
-        storedEnvironment === "production"
-      ) {
-        setEnvironment(storedEnvironment);
-      }
-      const storedRange = window.localStorage.getItem(DEFAULT_RANGE_KEY);
-      if (storedRange === "7" || storedRange === "30" || storedRange === "90") {
-        setDefaultRange(storedRange);
-      }
-    } catch {
-      // Preferences remain at their defaults when storage is unavailable.
-    }
-  }, []);
+  const [environment, setEnvironment] = useState<string>(() =>
+    readStoredPreference(ENVIRONMENT_KEY, ENVIRONMENTS, "development"),
+  );
+  const [defaultRange, setDefaultRange] = useState<string>(() =>
+    readStoredPreference(DEFAULT_RANGE_KEY, RANGES, "30"),
+  );
 
   const saveEnvironment = (value: string) => {
     setEnvironment(value);
