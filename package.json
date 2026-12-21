@@ -59,7 +59,7 @@
     "@types/react-dom": "^19.3.0",
     "alchemy": "2.0.0-beta.70",
     "axe-core": "^4.14.1",
-    "effect": "4.0.0-beta.103",
+    "effect": "4.0.0-rc.118",
     "esbuild": "0.28.2",
     "extract-zip": "file:./vendor/extract-zip",
     "husky": "^9.1.7",
