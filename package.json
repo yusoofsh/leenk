@@ -44,12 +44,12 @@
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261210.1",
     "@distilled.cloud/astro": "0.17.1",
-    "@effect/platform-bun": "4.2.1",
-    "@effect/platform-node": "4.2.1",
-    "@effect/platform-node-shared": "4.2.1",
-    "@effect/sql-d1": "4.2.1",
-    "@effect/sql-sqlite-do": "4.2.1",
-    "@effect/vitest": "4.2.1",
+    "@effect/platform-bun": "4.0.0-beta.103",
+    "@effect/platform-node": "4.0.0-beta.103",
+    "@effect/platform-node-shared": "4.0.0-beta.103",
+    "@effect/sql-d1": "4.0.0-beta.103",
+    "@effect/sql-sqlite-do": "4.0.0-beta.103",
+    "@effect/vitest": "4.0.0-beta.103",
     "@stylexjs/unplugin": "0.19.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -59,7 +59,7 @@
     "@types/react-dom": "^19.3.0",
     "alchemy": "2.0.0-beta.70",
     "axe-core": "^4.14.1",
-    "effect": "4.2.1",
+    "effect": "4.0.0-beta.103",
     "esbuild": "0.28.2",
     "extract-zip": "file:./vendor/extract-zip",
     "husky": "^9.1.7",
@@ -81,7 +81,8 @@
     "lodash": "4.18.1",
     "sharp": "0.35.6",
     "tinypool": "2.2.0",
-    "toml": "5.0.1"
+    "toml": "5.0.1",
+    "vite": "8.4.2"
   },
   "engines": {
     "bun": ">=1.4.0"
@@ -92,6 +93,7 @@
   },
   "trustedDependencies": [
     "esbuild",
+    "scriptc",
     "sharp",
     "workerd"
   ]
