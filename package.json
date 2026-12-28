@@ -76,6 +76,8 @@
   "overrides": {
     "@hono/node-server": "1.19.10",
     "basic-ftp": "6.2.6",
+    "domutils": "4.1.2",
+    "es-toolkit": "1.53.1",
     "extract-zip": "file:./vendor/extract-zip",
     "hono": "4.13.1",
     "lodash": "4.18.1",
